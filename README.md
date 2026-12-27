@@ -99,7 +99,8 @@ Or for one project only, clone it into `<repo>/.claude/skills/investigate`. Upda
 | `--db [url]` | allow read-only, masked sample queries against a local dev/test database |
 | `--scenarios N` | aim for about N scenarios |
 | `--focus <area>` | put more weight on an area (security, validation, payments, concurrency…) |
-| `--no-open` | don't open the browser |
+| `--browser` / `--no-browser` | follow the flow in a visible browser window (needs [Playwright MCP](https://github.com/microsoft/playwright-mcp)), or never open one |
+| `--no-open` | don't open the report |
 
 ### Reproduce a bug or a stack trace
 

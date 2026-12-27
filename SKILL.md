@@ -1,7 +1,7 @@
 ---
 name: investigate
 description: Investigate and simulate how data flows through an app, in any tech stack. Given an endpoint, method, class, editor selection, bug report or stack trace, it maps the flow from raw input (API/form request or call) through validation, branches, business logic, database CRUD, external API calls and state changes to the outcome, recording per line / method where the data changes. It generates realistic inputs from the DB schema, factories, fixtures or a local DB, replays bugs on the existing records the user names (Order#4512), enumerates scenarios (happy path, each failure branch, edge cases), optionally runs them with a runtime tracer in the test environment or against the local development database inside a rolled-back sandbox (following every DB read and write), reproduces errors, pin-points bugs, and opens an interactive HTML report with a step-by-step data timeline per scenario.
-argument-hint: "[target: file[:a-b] | Class#method | \"POST /path\" | text] [--trace <file|text>] [--bug <file|url|text>] [--context <file|url|text>] [--run|--static] [--env test|dev] [--record <Model#id|table:id|"table where ...">] [--db [url]] [--scenarios N] [--focus <area>] [--selection|--file] [--no-open] [-- instructions]"
+argument-hint: "[target: file[:a-b] | Class#method | \"POST /path\" | text] [--trace <file|text>] [--bug <file|url|text>] [--context <file|url|text>] [--run|--static] [--env test|dev] [--record <Model#id|table:id|"table where ...">] [--db [url]] [--browser|--no-browser] [--scenarios N] [--focus <area>] [--selection|--file] [--no-open] [-- instructions]"
 disable-model-invocation: true
 allowed-tools: Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/*) Bash(git grep *) Bash(git log *) Bash(git show *) Bash(git blame *) Bash(git ls-files *) Bash(git rev-parse *) Bash(git status *) Bash(git -C *) Bash(ls *) Read Grep Glob WebSearch WebFetch Agent Edit(**/.investigate/**)
 ---
@@ -46,6 +46,8 @@ returned, with the value before and after each change. Then find what breaks.
   ("order 4512", "the invoice INV-88 for account 12", "user ana@…") count too. Implies `--db` (Step 4b).
 - `--db [url]` = you may read sample rows from the **local** dev/test database, read-only (Step 4).
   Without it, inputs come from the schema, factories, fixtures and seeds only.
+- `--browser` / `--no-browser` = follow the flow in a visible browser, or never open one (Step 5d).
+  Default: offer it when the flow starts on a page or the bug is something a user sees.
 - `--scenarios N` = aim for about N scenarios (default: as many as the branches need, usually 6–15).
 - `--focus <area>` = e.g. security, validation, payments, concurrency.
 - `--no-open` = don't open the browser.
@@ -275,6 +277,18 @@ the real dev data, records every DB read and write, then rolls everything back.
 6. If the sandbox reports COMMITs, tell the user which tables and rows were changed in their dev DB
    (from the Database activity writes). Don't try to undo them yourself.
 
+**5d — Follow it in a visible browser** (`--browser`, or when the user accepts the offer). Use it when
+the flow starts on a page: it shows the input the page really sends, and the user can watch the bug
+happen. Read `${CLAUDE_SKILL_DIR}/references/browser.md` first.
+- The app must run on localhost, on the test or development environment. Ask before starting it.
+- **The browser isn't sandboxed:** what it submits is saved in that database, unlike 5b and 5c. Ask
+  before the first submit, and name the records it will touch.
+- Do the repro steps. Take the real request (method, path, payload, status) from
+  `browser_network_requests` as the scenario's `input`, and note console errors and what the user sees.
+- The browser shows the outside only. Mark the scenario `executed` only when a tracer log exists too
+  (5b). Otherwise keep it `simulated`, and say in the outcome that it was confirmed in the browser,
+  with the screenshot's path.
+
 ## Step 6 — Reproduce (when a stack trace or bug report was given)
 
 Find the input and state that drive execution to the failing line. Start from `START_AT` and walk
@@ -315,4 +329,4 @@ at most twice more. If a warning can't be fixed, say why in your reply.
 Relay the printed SUMMARY in full: the verdict, the scenario table, the bugs, the reproduction,
 the reference data, any sandbox warnings, and the report link (`REPORT_URL`). Add one or two lines on what you would do next (the fix to
 apply first, or what data or access would settle an inconclusive result). Mention which scenarios
-were executed and which were simulated. Don't apply fixes to the repo unless the user asks.
+were executed, which were simulated, and which you confirmed in the browser. Don't apply fixes to the repo unless the user asks.
