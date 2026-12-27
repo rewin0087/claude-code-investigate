@@ -66,23 +66,26 @@
 </script>
 <style>
 :root {
-  --bg: #fbfbfd; --bg-2: #f2f4f8; --panel: #ffffff; --border: #e1e5ec; --text: #161b26; --muted: #5a6577;
-  --accent: #4b5ee8; --accent-2: #7c5cff; --accent-soft: #eceffe; --good: #2f9e44; --code-bg: #0f1420; --code-text: #e6e9f0;
-  --shadow: 0 1px 2px rgba(16,24,40,.05), 0 8px 24px rgba(16,24,40,.06);
+  --bg: #f3f5fc; --bg-2: rgba(255,255,255,.5); --panel: rgba(255,255,255,.62); --border: rgba(40,50,90,.14); --text: #161b26; --muted: #414b5e;
+  --edge: rgba(255,255,255,.9); --tint: 9%; --wash: 15%;
+  --accent: #3c4ed4; --accent-2: #7049f0; --accent-soft: #eceffe; --good: #1b6e2d; --code-bg: #0f1420; --code-text: #e6e9f0;
+  --shadow: 0 10px 34px rgba(30,40,90,.1);
   --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
   --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, Helvetica, Arial, sans-serif;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #0d1016; --bg-2: #131823; --panel: #151a24; --border: #262d3a; --text: #e6e9f0; --muted: #9aa4b5;
+    --bg: #090c14; --bg-2: rgba(255,255,255,.05); --panel: rgba(24,31,48,.58); --border: rgba(255,255,255,.13); --text: #e9ecf4; --muted: #b6c0d1;
+  --edge: rgba(255,255,255,.12); --tint: 10%; --wash: 15%;
     --accent: #8597ff; --accent-2: #a78bff; --accent-soft: #1d2440; --code-bg: #0a0d14;
-    --shadow: 0 1px 2px rgba(0,0,0,.4), 0 8px 24px rgba(0,0,0,.25);
+    --shadow: 0 12px 36px rgba(0,0,0,.4);
   }
 }
 :root[data-theme="dark"] {
-  --bg: #0d1016; --bg-2: #131823; --panel: #151a24; --border: #262d3a; --text: #e6e9f0; --muted: #9aa4b5;
+  --bg: #090c14; --bg-2: rgba(255,255,255,.05); --panel: rgba(24,31,48,.58); --border: rgba(255,255,255,.13); --text: #e9ecf4; --muted: #b6c0d1;
+  --edge: rgba(255,255,255,.12); --tint: 10%; --wash: 15%;
   --accent: #8597ff; --accent-2: #a78bff; --accent-soft: #1d2440; --code-bg: #0a0d14;
-  --shadow: 0 1px 2px rgba(0,0,0,.4), 0 8px 24px rgba(0,0,0,.25);
+  --shadow: 0 12px 36px rgba(0,0,0,.4);
 }
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
@@ -190,6 +193,35 @@ footer .wrap { display: flex; gap: 18px; flex-wrap: wrap; justify-content: space
   .hero { padding-top: 48px; }
   section { padding: 56px 0; }
 }
+
+/* glass (light) and dark glass (dark) skins */
+:root { color-scheme: light dark; }
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
+body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; background:
+  radial-gradient(circle at 88% 22%, color-mix(in srgb, var(--accent) var(--tint), transparent) 0 min(15vw, 170px), transparent calc(min(15vw, 170px) + 1px)),
+  radial-gradient(circle at 9% 76%, color-mix(in srgb, var(--accent-2) var(--tint), transparent) 0 min(19vw, 220px), transparent calc(min(19vw, 220px) + 1px)),
+  radial-gradient(60vw 60vh at 100% 0, color-mix(in srgb, var(--accent) var(--wash), transparent), transparent),
+  radial-gradient(70vw 70vh at 0 100%, color-mix(in srgb, var(--accent-2) var(--wash), transparent), transparent); }
+.card, .step, .stage, .pr, .table-wrap, details, .gh, .theme, .btn.secondary { -webkit-backdrop-filter: blur(18px) saturate(160%); backdrop-filter: blur(18px) saturate(160%); }
+.card, .step, .stage, .table-wrap, details { box-shadow: inset 0 1px 0 var(--edge), var(--shadow); }
+.card, .step, .stage, .pr, .table-wrap, .install, .usage, .shot { border-radius: 20px; }
+.shot, .two img, .shots img { border: 6px solid var(--panel); }
+nav { background: color-mix(in srgb, var(--bg) 88%, transparent); }
+section.alt { background: none; border-color: transparent; }
+code { overflow-wrap: anywhere; }
+nav .links { align-items: center; }
+.btn.primary, .step::before, .brand .dot, .seg button[aria-pressed="true"] { color: light-dark(#fff, #0b0f1a); }
+.sub a, footer a { color: var(--text); text-decoration: underline; }
+td.ok { color: light-dark(var(--good), #6fdc8c); }
+td.bad { color: light-dark(#b01e2a, #ff9a9f); }
+.cmd .p, .usage .c, .term .dim, .pr-raw .d { color: #8b97ae; }
+@media (max-width: 480px) { nav .gh { display: none; } nav .links { margin-left: 0; } .theme { margin-left: auto; } }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (prefers-reduced-transparency: reduce) {
+  body::before { display: none; }
+  .card, .step, .stage, .pr, .table-wrap, details, nav { background: var(--bg); }
+}
 </style>
 </head>
 <body>
@@ -200,7 +232,7 @@ footer .wrap { display: flex; gap: 18px; flex-wrap: wrap; justify-content: space
       <a href="#features">Features</a><a href="#how">How it works</a><a href="#usage">Usage</a><a href="#faq">FAQ</a>
       <a class="gh" href="https://github.com/rewin0087/claude-code-investigate">★ GitHub</a>
     </div>
-    <button class="theme" id="theme" aria-label="Toggle dark mode">◐</button>
+    <button class="theme" id="theme" aria-label="Switch between glass and dark glass" title="Glass / dark glass">◐</button>
   </div>
 </nav>
 
